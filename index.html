@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🍕 La Pizzeria du Port</title>
+<style>
+:root{--o:#E67E22;--n:#2C3E50;--c:#FDF3E7;--g:#1E8449;--r:#C0392B}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f6f1ea;color:#222}
+header{background:var(--n);color:#fff;padding:14px 20px}header h1{margin:0;font-size:20px}header small{color:#F5CBA7}
+main{max-width:800px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 1px 4px #0002}
+.story{background:var(--c);border-left:5px solid var(--o)}.why{background:#eaf2fb;border-left:5px solid #2E86C1}
+.lieu{font-size:12px;font-weight:bold;color:var(--o);text-transform:uppercase;margin-bottom:4px}
+.id{border:2px solid var(--n)}.id div{padding:4px 0;border-bottom:1px solid #eee}
+button{background:var(--o);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:14px;cursor:pointer;margin:3px 2px}
+button.s{background:#fff;color:var(--n);border:1px solid #ccc}button.sol{background:#fff;color:#888;border:1px dashed #bbb}
+input[type=text]{padding:9px;font-size:16px;border:1px solid #bbb;border-radius:8px;width:130px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.lock{opacity:.45}
+.ok{color:var(--g);font-weight:bold}.ko{color:var(--r);font-weight:bold}.fb{margin-top:8px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{border:1px solid #e3d9cc;padding:6px 8px;text-align:left}th{background:var(--c)}
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sw div{padding:10px;border-radius:8px;font-size:14px}
+.opt{display:block;width:100%;text-align:left;background:#fff;color:#222;border:1px solid #ccc;margin:5px 0}.opt.sel{border-color:var(--o);background:var(--c)}
+.it{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #eee;flex-wrap:wrap}
+.it button{background:#fff;color:#222;border:1px solid #ccc}.it button.sel{background:var(--o);color:#fff;border-color:var(--o)}
+.it.bad{background:#fdecea}.it.good{background:#eafaf1}
+.bars{display:flex;align-items:flex-end;gap:4px;height:130px;margin:10px 0}.bars div{flex:1;background:var(--o);color:#fff;font-size:10px;text-align:center;border-radius:4px 4px 0 0}
+.lab{display:flex;gap:4px;font-size:10px;text-align:center}.lab span{flex:1}
+.big{font-size:22px;font-weight:bold;color:var(--n)}
+.st{display:flex;height:34px;border-radius:8px;overflow:hidden;color:#fff;font-size:12px;font-weight:bold;margin:8px 0}.st div{display:flex;align-items:center;justify-content:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chip{font-size:12px;border:1px solid #ddd;border-radius:20px;padding:3px 9px}.up{color:var(--g)}.dn{color:var(--r)}.msg{border-radius:8px;padding:10px;margin:8px 0;font-size:14px}.msg.g{background:#eafaf1}.msg.w{background:#fef5e7}
+</style>
+</head>
+<body>
+<header><h1>🍕 La Pizzeria du Port</h1><small id="sub"></small></header>
+<main id="app"></main>
+<script>
+/* ===== RÉGLAGES FORMATRICE =====
+ Un seul lien, trois manches : …/index.html?j=1  (ou ?j=2, ?j=3). Dans ce fichier, sans ?j, c’est J2.
+ Étapes ouvertes : liste OPEN de chaque manche, ou adresse avec ?e=1,2  (ex. …/index.html?j=1&e=1,2,3) */
+const OPEN={1:[1,2,3,4],2:[1,2,3],3:[]};
+
+const tbl=(h,r)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${r.map(l=>`<tr>${l.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table>`;
+const I=(h,l)=>({k:"i",h,l}),Y=h=>({k:"y",h}),F=(t,q,f,ex,v,s)=>({k:"f",t,q,f,ex,v,s}),
+ N=(q,a,u,h,e,t,m)=>({k:"n",q,a,u,h,e,t,m}),C=(q,o,a,e)=>({k:"c",q,o,a,e}),
+ SO=(q,b,it,e)=>({k:"s",q,b,it,e}),W=(q,cl,su,a,e)=>({k:"w",q,cl,su,a,e}),SL=(q,min,max,val,f,zone,e,st)=>({k:"sl",q,min,max,val,f,zone,e,st});
+const MOIS=["Janv.","Févr.","Mars","Avr.","Mai","Juin","Juil.","Août","Sept.","Oct.","Nov.","Déc."],CA=[38,36,42,48,52,58,66,62,50,46,44,54];
+const bars=`<div class="bars">${CA.map(v=>`<div style="height:${v*1.8}px">${v}</div>`).join("")}</div><div class="lab">${MOIS.map(m=>`<span>${m}</span>`).join("")}</div><small>CA HT mensuel de l’an dernier, en milliers d’euros (mai = 52, le mois étudié).</small>`;
+const fr=n=>Math.round(n).toLocaleString("fr-FR");
+
+const DOSSIER=`<div class="card story"><h2 style="margin-top:0">📁 Dossier de reprise</h2>
+<p>Tonio, fondateur de <b>La Pizzeria du Port</b>, part à la retraite après 12 ans. Il vous confie les clés : un four à bois, 38 places, une terrasse sur le port, une équipe fidèle… et un cahier de caisse que personne ne lit vraiment. Le banquier vous attend dans quelques semaines. À vous de comprendre les chiffres.</p></div>
+<div class="card"><b>Mon équipe</b>${tbl(["Prénom","Rôle","Heures / semaine"],[["Léa","Pizzaïola, cheffe de cuisine","39 h"],["Benjamin","Pizzaïolo","39 h"],["Sofia","Caisse et salle","35 h"],["Marc","Livreur","35 h"],["Inès","Apprentie en cuisine","35 h"]])}<small>Environ 800 h par mois, à 22,50 € de l’heure chargée en moyenne : 18 000 € de salaires et charges.</small></div>
+<div class="card"><b>Mon diagnostic de départ (SWOT)</b><div class="sw" style="margin-top:8px"><div style="background:#eafaf1"><b>💪 Forces</b><br>Pâte maison réputée · emplacement sur le port · équipe fidèle</div><div style="background:#fdecea"><b>⚠️ Faiblesses</b><br>Gaspillage en cuisine · aucun suivi des chiffres · four ancien et gourmand</div><div style="background:#eaf2fb"><b>🚀 Opportunités</b><br>Tourisme d’été · livraison et vente à emporter · ouverture du lundi ?</div><div style="background:#fef5e7"><b>🌩️ Menaces</b><br>Hausse du prix du fromage et de l’énergie · concurrent en franchise · commissions des plateformes</div></div><small>Gardez ce SWOT en tête : au dernier jour, vous en ferez le vrai diagnostic.</small></div>
+<div class="card why"><b>🧭 Aujourd’hui, 4 questions de gérant</b><br>① Combien je vends, et combien j’encaisse vraiment ? ② Que me reste-t-il quand j’ai fabriqué ma pizza ? ③ À partir de quand je gagne de l’argent ? ④ Suis-je efficace ?<br><small>Dans chaque étape, on raisonne d’abord, on calcule ensuite, et vous débloquez une <b>carte d’identité</b> par indicateur : ❓ la question · 🧮 la formule · 🍕 l’exemple · 🚦 le voyant · 🔧 si ça dérape. Les repères 🟢🟠🔴 sont ceux de la pizzeria du port : à adapter à votre établissement.</small></div>`;
+
+const STEPS1=[null,
+{t:"Combien je vends, combien j’encaisse ?",e:"🧾",a:[
+I(`<b>Samedi, 23 h.</b> Vous fermez la caisse. Tonio vous glisse : « Tu verras, c’est bon, on a bien travaillé. » Vérifions. (TVA sur les ventes : 10 %.)`+tbl(["Service","Commandes","CA TTC"],[["Midi","60","960 €"],["Soir (sur place et emporter)","150","2 710 €"],["Livraison","40","840 €"]]),"À la caisse, avec Sofia"),
+Y(`Le chiffre d’affaires se décompose en <b>nombre de commandes × ticket moyen</b>. Pour vendre plus, deux leviers : faire venir plus de clients, ou faire dépenser plus à chacun. Le ticket moyen mesure le second.`),
+N("Ticket moyen TTC de la journée (en €, 2 décimales) ?",18.04,"€","Ticket moyen = CA TTC total ÷ nombre total de commandes","4 510 ÷ 250 = 18,04 €.",0.002,"Chaque client dépense 18,04 € en moyenne. Si Sofia fait gagner 1 € de ticket (dessert, boisson) sur environ 3 200 commandes par mois, cela fait près de 2 900 € HT de CA en plus, sans nouveau client."),
+F("Ticket moyen","Combien dépense un client en moyenne ?","CA TTC ÷ nombre de commandes","4 510 € ÷ 250 commandes = 18,04 €","🟢 18 € et plus · 🟠 16 à 18 € · 🔴 moins de 16 €","Proposer boisson, dessert, formule ; former l’équipe à la vente additionnelle."),
+Y(`Le client paie <b>TTC</b>, mais la TVA (10 %) n’est pas à vous : vous la collectez pour l’État. Votre vrai CA est le <b>HT</b>. Marge, food cost, seuil… tout se calcule en HT, sinon on se croit 10 % plus riche qu’on ne l’est.`),
+N("CA hors taxes (HT) de la journée (en €) ?",4100,"€","CA HT = CA TTC ÷ 1,10","4 510 ÷ 1,10 = 4 100 €.",0.002,"Voilà le CA qui vous appartient vraiment : toutes vos analyses partent de lui."),
+N("TVA collectée à reverser à l’État (en €) ?",410,"€","TVA = CA TTC − CA HT","4 510 − 4 100 = 410 €.",0.01,"Cet argent est dans la caisse mais n’est pas à vous : à mettre de côté. (À reverser, déduction faite de la TVA payée à vos fournisseurs.)"),
+F("TVA","Quelle part de ce que j’encaisse ne m’appartient pas ?","TVA = CA TTC − CA HT (CA HT = TTC ÷ 1,10) · à reverser = TVA collectée − TVA payée sur mes achats","4 510 − 4 100 = 410 € à provisionner","🟢 je raisonne en HT et je mets la TVA de côté · 🔴 je la compte comme du CA","Reprendre tous les calculs en HT ; isoler la TVA dans un compte à part."),
+I(`Tonio : « La caisse est pleine, donc on est riches ! » Mme Roux sourit : « Pleine aujourd’hui… regardons quand l’argent entre et sort vraiment de la banque. »`,"À la banque, avec Mme Roux (la comptable)"),
+Y(`<b>Encaissement</b> = argent qui entre en banque ; <b>décaissement</b> = argent qui en sort. Leurs dates ne sont pas celles des ventes ni des factures : la pizza livrée le 30 n’est virée que le 8 du mois suivant, mais le loyer part le 1er.`),
+SO("Encaissement ou décaissement ? Classez chaque mouvement de la semaine.",["Encaissement","Décaissement"],[["Les clients paient en carte à la caisse",0],["Virement de la plateforme de livraison (moins sa commission)",0],["Paiement du fournisseur de mozzarella",1],["Paiement du loyer",1],["Salaires de l’équipe",1],["Reversement de la TVA à l’État",1],["Remboursement des titres-restaurant par l’organisme",0]],"Quand les sorties arrivent avant les entrées, la trésorerie est sous tension, même avec un bon CA. Un CA n’est pas de la trésorerie."),
+F("Encaissement / décaissement","Quand l’argent entre-t-il et sort-il vraiment de ma banque ?","Encaissements − décaissements, jour après jour","Loyer et salaires payés le 1er ; plateforme de livraison réglée le 8 du mois suivant","🟢 la banque couvre les sorties à venir · 🟠 juste · 🔴 découvert","Négocier les délais fournisseurs, relancer les paiements, garder un matelas de trésorerie.")]},
+
+{t:"Que me reste-t-il d’une pizza ?",e:"🧩",a:[
+I(`<b>Lundi matin.</b> Tonio ouvre le tiroir des factures : « Avant de parler de marge, trie-moi ça. »`,"Au bureau, avec Tonio"),
+Y(`Pour savoir ce qui reste d’une pizza vendue, on sépare ce qui <b>bouge avec les ventes</b> (variable) de ce qui <b>tombe quoi qu’il arrive</b> (fixe). Les salaires sont fixes à court terme : on ne change pas un contrat pour un service calme.`),
+SO("Classez chaque charge en <b>fixe</b> ou <b>variable</b>.",["Fixe","Variable"],[["Mozzarella, farine, tomates",1],["Loyer du local",0],["Boîtes à pizza",1],["Assurance du local",0],["Abonnement internet et logiciel de caisse",0],["Salaires de l’équipe (contrats en cours)",0],["Boissons achetées pour la revente",1],["Contrat d’entretien annuel du four",0]],"Les variables suivent les ventes ; les fixes se paient même un jour sans client."),
+F("Charges fixes / variables","Qu’est-ce qui tombe même sans client, et qu’est-ce qui suit mes ventes ?","Fixe = indépendante du nombre de pizzas · variable = augmente avec les ventes","Loyer et salaires = fixes ; mozzarella et boîtes = variables","🟢 la marge couvre les charges fixes · 🔴 les charges fixes dépassent la marge","Renégocier loyer et contrats, ou vendre plus pour mieux « diluer » les fixes."),
+I(`Léa : « Une pizza se juge sur sa fiche technique. » <b>Regina</b> : ingrédients <b>3,10 € HT</b> ; prix à la carte <b>13,20 € TTC</b> (TVA 10 %) ; boîte à emporter <b>0,30 €</b>.`,"En cuisine, avec Léa"),
+C("Pourquoi compare-t-on le coût des ingrédients au prix <b>HT</b> et non au TTC ?",["La TVA est reversée à l’État : le TTC gonflerait ma marge de 10 %","Parce que c’est plus simple à calculer","Parce que le HT est toujours plus élevé"],0,"La TVA ne vous appartient pas : elle ne peut pas payer vos charges."),
+N("Prix de vente HT de la Regina (en €) ?",12,"€","Prix HT = prix TTC ÷ 1,10","13,20 ÷ 1,10 = 12 €.",0.002),
+N("Taux de marque de la Regina (en %, 1 décimale) ?",74.2,"%","Marge HT = prix HT − ingrédients, puis ÷ prix de vente HT","Marge = 12 − 3,10 = 8,90 € ; 8,90 ÷ 12 = 74,2 %.",0.004,"Sur 100 € vendus HT, 74 € restent après les ingrédients pour payer salaires, loyer… Le <b>taux de marque</b> se calcule toujours sur le prix de vente HT."),
+F("Marge et taux de marque","Sur 100 € vendus HT, combien me reste-t-il après les ingrédients ?","Marge = prix de vente HT − coût d’achat · taux de marque = marge ÷ prix de vente HT","Regina : 12 − 3,10 = 8,90 € ; 8,90 ÷ 12 = 74,2 %","🟢 75 % et plus · 🟠 70 à 75 % · 🔴 moins de 70 %","Revoir le prix, la recette ou le fournisseur."),
+Y(`Même marge (8,90 €), autre point de vue : le <b>taux de marge</b> la compare à ce que la pizza <b>coûte</b> : « pour 1 € d’ingrédients, combien je gagne ? ». Le <b>coefficient multiplicateur</b> dit « je vends 3,87 fois mon coût » : c’est le raccourci pour fixer un prix (coût × coefficient).`),
+N("Taux de marge de la Regina (en %, 1 décimale) ?",287.1,"%","Taux de marge = marge ÷ coût d’achat (3,10 €)","8,90 ÷ 3,10 = 287,1 %.",0.004,"Pour 1 € d’ingrédients, 2,87 € de marge. Ce n’est pas 74,2 % : même marge, autre dénominateur. La marque se rapporte à la vente, la marge à l’achat."),
+N("Coefficient multiplicateur (prix HT ÷ coût d’achat, 2 décimales) ?",3.87,"","Divisez 12 par 3,10","12 ÷ 3,10 = 3,87.",0.005),
+Y(`Viser <b>75 %</b> de taux de marque, c’est dire : « les ingrédients ne doivent peser que <b>25 %</b> du prix HT ». On part du coût : prix HT = coût ÷ 0,25 (soit un coefficient de 4). On ajoute ensuite la TVA, car le client paie TTC.`),
+N("Prix TTC minimum de la Regina pour viser un taux de marque de 75 % (en €, 2 décimales) ?",13.64,"€","Prix HT = 3,10 ÷ 0,25 ; puis ajoutez la TVA","3,10 ÷ 0,25 = 12,40 € HT ; × 1,10 = 13,64 € TTC.",0.004,"Seulement 0,44 € de plus pour passer de 74,2 % à 75 % : sur des milliers de pizzas, cela compte."),
+F("Taux de marge et coefficient","Pour 1 € d’ingrédients, combien je gagne ? Par combien je multiplie mon coût pour fixer le prix ?","Taux de marge = marge ÷ coût d’achat · coefficient = prix de vente HT ÷ coût d’achat","8,90 ÷ 3,10 = 287 % · 12 ÷ 3,10 = 3,87 (objectif 75 % de marque = coefficient 4)","🟢 coefficient proche de 4 · 🔴 nettement en dessous : je vends trop près de mon coût","Appliquer le coefficient visé à chaque nouvelle pizza."),
+Y(`La marge ne regarde que les ingrédients. Or la boîte aussi varie avec chaque pizza vendue. La <b>marge sur coût variable (MCV)</b> retire <b>tous</b> les coûts variables : c’est elle qui paiera vos charges fixes à l’étape suivante.`),
+N("MCV d’une Regina emballée (en €, 2 décimales) ?",8.6,"€","Prix HT − ingrédients − boîte","12 − 3,10 − 0,30 = 8,60 €.",0.005,"Chaque Regina emballée apporte 8,60 € pour payer les charges fixes, soit 71,7 % du prix HT."),
+F("Marge sur coût variable (MCV)","Que me rapporte réellement une pizza de plus pour payer mes charges fixes ?","MCV = prix de vente HT − tous les coûts variables · taux de MCV = MCV ÷ prix HT","12 − 3,10 − 0,30 = 8,60 € (71,7 %)","🟢 taux de MCV stable ou en hausse · 🔴 il baisse","Surveiller le prix des matières et des emballages ; revoir les prix.")]},
+
+{t:"À partir de quand je gagne ?",e:"⚖️",a:[
+I(`<b>Mardi.</b> Mme Roux sort le compte de résultat de mai.`+tbl(["Compte de résultat de mai","€"],[["CA HT","52 000"],["Achats de matières (ingrédients, boissons, emballages)","17 160"],["Charges externes (loyer, énergie, assurances…)","11 000"],["Salaires et charges","18 000"]])+`<small>26 jours d’ouverture. Les achats de matières sont ici tous vos coûts variables : au niveau du mois, marge = MCV = 67 % du CA.</small>`,"À la comptabilité, avec Mme Roux"),
+N("EBE du mois (en €) ?",5840,"€","EBE = CA − achats − charges externes − salaires","52 000 − 17 160 − 11 000 − 18 000 = 5 840 €.",0.002,"L’EBE est ce que l’activité dégage avant amortissements et impôts : 11,2 % du CA."),
+I(`Le conseiller : « À partir de quel chiffre d’affaires votre pizzeria gagne-t-elle de l’argent ? »`,"À la banque, avec M. Delmas"),
+Y(`Les charges fixes (11 000 + 18 000 = <b>29 000 €</b>) tombent même un jour sans client. Chaque euro de CA laisse <b>0,67 €</b> de MCV : les 0,33 € restants partent chez les fournisseurs. Le seuil est atteint quand ces 0,67 € cumulés ont couvert les 29 000 €.`),
+C("Comment calcule-t-on le seuil de rentabilité ?",["Charges fixes ÷ taux de MCV (67 %)","Toutes les charges ÷ CA","Achats ÷ CA"],0,"On prend les charges fixes (elles sont à couvrir quel que soit le CA) et on divise par le taux de MCV, car seul ce qui reste après les coûts variables peut les payer."),
+SL("Testez : déplacez le CA du mois jusqu’à trouver celui où l’EBE vaut 0 (l’EBE s’affiche).",30000,60000,52000,v=>{const e=Math.round(v*.67-29000);return `<div class="big">CA HT : ${fr(v)} €</div>EBE : <b class="${e<0?"ko":"ok"}">${fr(e)} €</b> ${e<0?"🔴 je perds de l’argent":e<2000?"🟠 à peine":"🟢 je gagne de l’argent"}`},[43000,43600],"Autour de 43 300 €, l’EBE passe de négatif à positif : c’est votre seuil. Calculons-le précisément.",100),
+N("Seuil de rentabilité (CA HT, arrondi à l’euro) ?",43284,"€","Charges fixes ÷ 0,67","29 000 ÷ 0,67 = 43 284 €.",0.003),
+F("Seuil de rentabilité","Quel CA minimum pour ne pas perdre d’argent ?","Charges fixes ÷ taux de MCV","29 000 ÷ 0,67 = 43 284 € HT par mois","🟢 CA au moins 15 % au-dessus du seuil · 🟠 juste au-dessus · 🔴 sous le seuil","Baisser les charges fixes, améliorer la marge (prix, food cost) ou vendre plus."),
+N("Point mort : au bout de combien de jours d’ouverture le seuil est-il atteint (1 décimale) ?",21.6,"jours","CA moyen par jour = 52 000 ÷ 26","CA/jour = 2 000 €. 43 284 ÷ 2 000 = 21,6 jours.",0.01,"Seuls les 4 derniers jours du mois dégagent du bénéfice. Marge de sécurité : (52 000 − 43 284) ÷ 52 000 = 16,8 % : le CA peut baisser de 16,8 % avant de perdre de l’argent."),
+F("Point mort et marge de sécurité","À quelle date du mois je commence à gagner ? De combien mon CA peut-il baisser ?","Point mort = seuil ÷ CA moyen par jour · marge de sécurité = (CA − seuil) ÷ CA","43 284 ÷ 2 000 = 21,6 jours sur 26 · marge de sécurité 16,8 %","🟢 avant 75 % du mois · 🟠 de 75 à 90 % · 🔴 après 90 %","Même leviers que le seuil : fixes, marge, ventes."),
+I(`<b>Décision.</b> Tonio : « Et si on ouvrait le lundi ? » Coût : <b>+2 400 € par mois</b> (un salaire, de l’énergie), pour 4 lundis. Repères : un jour moyen = <b>2 000 € HT</b> ; votre jour le plus calme (le mardi) = <b>1 300 € HT</b>.`,"Au bureau, avec Tonio"),
+N("CA HT minimum à réaliser par lundi pour que ce soit rentable (en €, arrondi) ?",896,"€","Charges ajoutées ÷ 0,67 ÷ 4 lundis","2 400 ÷ 0,67 = 3 582 € par mois, soit 896 € par lundi.",0.005,"On retrouve la même logique : de nouvelles charges fixes à couvrir par la MCV."),
+N("896 € représentent quelle part d’un jour moyen (en %, 1 décimale) ?",44.8,"%","896 ÷ 2 000","896 ÷ 2 000 = 44,8 %.",0.01,"C’est environ 55 commandes à 18 € TTC, et 69 % d’un mardi : plausible, mais pas garanti pour un jour qui démarre."),
+C("Votre décision de gérant ?",["J’ouvre dès lundi : plus on ouvre, plus on gagne","Je refuse : le lundi est toujours déficitaire","Je teste un mois, je suis le CA des lundis et j’arrête si je reste sous 896 €"],2,"Un objectif de 45 % d’un jour moyen est réaliste mais incertain : on décide avec un seuil et un indicateur de suivi, pas à l’intuition.")]},
+
+{t:"Suis-je efficace ?",e:"🚦",a:[
+I(`<b>Fin mai.</b> Léa : « D’après mes fiches techniques, les pizzas vendues auraient dû consommer <b>15 600 €</b> d’ingrédients (30 % du CA). » Or vous avez réellement acheté et consommé <b>17 160 €</b> pour 52 000 € HT de CA.`,"En cuisine, avec Léa"),
+N("Food cost réel (en %) ?",33,"%","Achats consommés ÷ CA HT","17 160 ÷ 52 000 = 33 %.",0.005,"Food cost 33 % + taux de marque 67 % = 100 % : le même CA découpé en deux parts. Le food cost est la marge vue à l’envers."),
+F("Food cost","Quelle part de mon CA part chez le fournisseur ?","Achats de matières ÷ CA HT","17 160 ÷ 52 000 = 33 % (théorique : 30 %)","🟢 jusqu’à 30 % · 🟠 de 30 à 33 % · 🔴 33 % et plus","Fiches techniques, pesées, achats, gaspillage."),
+N("Démarque du mois : écart entre le réel et le théorique (en €) ?",1560,"€","Réel − théorique","17 160 − 15 600 = 1 560 €.",0.002,"Si cela dure, c’est environ 18 700 € sur l’année : plus de 3 mois d’EBE. La démarque est un symptôme, pas un coupable."),
+W("Qui est-ce ? Trouvez l’origine de la démarque en découvrant les indices.",["Le gaspillage de pâte est normal : 2 % des boules, rien d’anormal.","Les pizzas offertes sont enregistrées en caisse : 200 € seulement sur le mois.","Pesée surprise : au poste de Benjamin, en moyenne 150 g de fromage par pizza au lieu de 120 g prévus. Aux autres postes, c’est conforme."],[["Léa","Jette trop de pâte en fin de service"],["Benjamin","Sert des portions trop généreuses"],["Sofia","Offre des pizzas sans les saisir"],["Marc","Se fait voler des pizzas en livraison"]],1,"Ce n’est pas un vol : c’est un problème de procédure. Solution de gérant : balance au poste fromage, fiches techniques affichées, point de 5 minutes avec Benjamin. Vous réglez la démarque sans accuser personne."),
+F("Démarque","Combien de matière ai-je perdue entre ce que je devais consommer et ce que j’ai consommé ?","Consommation réelle − consommation théorique","17 160 − 15 600 = 1 560 € (3 % du CA)","🟢 proche de 0 · 🟠 jusqu’à 1 % du CA · 🔴 plus de 1 % du CA","Chercher la cause (portions, gaspillage, offerts, vols) et corriger la procédure."),
+I(`Mme Roux ajoute les salaires et charges de mai : <b>18 000 €</b> (environ 800 h à 22,50 €).`,"À la comptabilité"),
+N("Labor cost : part des salaires dans le CA HT (en %, 1 décimale) ?",34.6,"%","Salaires ÷ CA HT","18 000 ÷ 52 000 = 34,6 % (cible : 34 %).",0.005),
+N("Prime cost (matières + salaires, en % du CA HT, 1 décimale) ?",67.6,"%","(Achats + salaires) ÷ CA HT","(17 160 + 18 000) ÷ 52 000 = 67,6 %.",0.005,"Les deux plus gros postes pèsent plus des 2/3 du CA. Cible 62 % : 5,6 points d’écart, soit environ 2 900 € par mois, +50 % d’EBE si on les récupérait."),
+F("Prime cost et labor cost","Mes deux plus gros coûts sont-ils sous contrôle ?","Prime cost = (achats + salaires) ÷ CA HT · labor cost = salaires ÷ CA HT","(17 160 + 18 000) ÷ 52 000 = 67,6 % · labor cost 34,6 %","🟢 62 % et moins · 🟠 de 62 à 65 % · 🔴 plus de 65 %","Agir sur le food cost (portions, achats) et sur le planning."),
+I(`Tonio : « Regarde deux semaines. <b>Juillet</b> : 15 000 € HT pour 230 h. <b>Janvier</b> : 8 800 € HT pour 170 h. » Attention : 170 h est déjà le minimum pour ouvrir en sécurité (four, caisse, livraison). On ne descend pas en dessous.`,"Au planning, avec Tonio"),
+N("Productivité de juillet : CA HT par heure travaillée (en €, 1 décimale) ?",65.2,"€/h","CA HT ÷ heures travaillées","15 000 ÷ 230 = 65,2 €/h.",0.005),
+N("Productivité de janvier (en €/h, 1 décimale) ?",51.8,"€/h","8 800 ÷ 170","8 800 ÷ 170 = 51,8 €/h.",0.005),
+C("Le CA baisse de 41 % en janvier, les heures de 26 % seulement. Quelle est la bonne lecture ?",["L’équipe est moins efficace : il faut réduire les effectifs","L’effectif minimum pour ouvrir ne baisse presque pas alors que le CA baisse : la saison pèse sur la productivité, pas l’équipe","Il suffit d’augmenter les prix"],1,"Une grande partie des heures est incompressible. Leviers : productivité = commandes par heure × ticket moyen HT. On cherche donc plus de commandes (livraison, menu midi) ou plus de ticket (desserts), sans toucher à l’effectif de sécurité."),
+F("Productivité","Combien me rapporte une heure de travail de l’équipe ?","CA HT ÷ heures travaillées = commandes par heure × ticket moyen HT","52 000 ÷ 800 h = 65 €/h","🟢 66 €/h et plus · 🟠 de 58 à 66 · 🔴 moins de 58","Plus de commandes par heure ou plus de ticket ; planning calé sur les vrais pics, sans descendre sous l’effectif de sécurité."),
+I(`Voici le CA de l’an dernier, mois par mois.`+bars,"Saisonnalité"),
+N("Indice de saisonnalité de juillet (moyenne = 100, arrondi) ?",133,"","CA moyen = 596 ÷ 12 = 49,7 k€ ; indice = CA du mois ÷ moyenne × 100","66 ÷ 49,7 × 100 = 133 : juillet pèse 33 % de plus qu’un mois moyen.",0.01),
+N("EBE d’un mois de janvier à 38 000 € de CA HT, mêmes charges fixes (en €) ? Valeur négative : tapez le signe −",-3540,"€","EBE = CA × 0,67 − 29 000","38 000 × 0,67 − 29 000 = −3 540 €.",0.005,"Janvier, février et mars passent sous le seuil de 43 284 € : l’été doit financer l’hiver. C’est la trésorerie qu’on anticipera en J2."),
+F("Saisonnalité","Mon activité varie-t-elle selon les mois, et de combien ?","Indice = CA du mois ÷ CA mensuel moyen × 100","Juillet : 66 ÷ 49,7 × 100 = 133","🟢 je connais mes creux et mes pics à l’avance · 🔴 je les découvre en cours d’année","Anticiper plannings, stocks et trésorerie : mettre de côté en été pour l’hiver."),
+SO("Bilan : rattachez chaque indicateur à la question du gérant à laquelle il répond.",["1·Vendre","2·Marges","3·Seuil","4·Efficacité"],[["Ticket moyen",0],["TVA",0],["Taux de marque",1],["MCV",1],["Seuil de rentabilité",2],["Point mort",2],["Food cost",3],["Prime cost",3],["Productivité",3]],"Tout part du CA : on en retire les coûts variables (marges), puis les charges fixes (seuil), et on surveille food cost, prime cost et productivité pour rester efficace."),
+I(`<b>Mon CA de mai, pour 100 € HT encaissés</b><div class="st"><div style="width:33%;background:#C0392B">33 matières</div><div style="width:34.6%;background:#2E86C1">34,6 salaires</div><div style="width:21.2%;background:#7D6608">21,2 ch. ext.</div><div style="width:11.2%;background:#1E8449">11,2</div></div><small>Il me reste 11,2 € d’EBE : c’est la cascade des SIG vue en euros. Ces indicateurs, vous les retrouverez dans le tableau de bord Excel, que vous utiliserez en J3 pour votre diagnostic.</small>`)]}
+];
+
+/* ===== J2 ===== */
+const DOSSIER2=`<div class="card story"><h2 style="margin-top:0">📁 Un mois plus tard…</h2>
+<p>Vous avez repris <b>La Pizzeria du Port</b> et vous savez désormais lire vos chiffres. M. Delmas, le banquier, vous reçoit de nouveau : « Vous comprenez le passé, très bien. Maintenant, montrez-moi que vous savez <b>anticiper</b> et <b>piloter</b>… et que l’argent ne manquera pas cet hiver. »</p></div>
+<div class="card"><b>Rappel des chiffres de mai (J1)</b>${tbl(["Indicateur","Mai"],[["CA HT","52 000 €"],["Ticket moyen HT","16,40 €"],["Achats de matières (food cost 33 %)","17 160 €"],["Charges externes","11 000 €"],["Salaires et charges","18 000 €"],["EBE","5 840 €"],["Charges fixes · taux de MCV","29 000 € · 67 %"]])}</div>
+<div class="card why"><b>🧭 Aujourd’hui, 3 questions de gérant</b><br>① Où vais-je cet été ? (le prévisionnel) ② Pourquoi je m’écarte du cap ? (l’analyse des écarts) ③ Pourquoi mon compte est tendu alors que je gagne de l’argent ? (CAF, BFR, trésorerie)<br><small>Même principe qu’en J1 : on raisonne d’abord, on calcule ensuite, et chaque indicateur débloque sa <b>carte d’identité</b>. Les repères 🟢🟠🔴 sont ceux de la pizzeria du port : à adapter à votre établissement.</small></div>`;
+
+const STEPS2=[null,
+{t:"Où vais-je cet été ?",e:"🧭",a:[
+I(`<b>Lundi, 10 h.</b> M. Delmas : « Pour valider votre financement de la saison, j’ai besoin d’un <b>prévisionnel pour juillet</b>. Pas un seul chiffre : <b>trois versions</b>, avec vos hypothèses. » Voici ce que vous avez en main :`+tbl(["Donnée","Valeur"],[["CA HT de juillet l’an dernier","66 000 €"],["Tendance estimée par Tonio","+ 3 %"],["Commandes par jour en mai","environ 122"],["Ticket moyen HT","16,40 €"],["Charges fixes (loyer, énergie, assurances, salaires)","29 000 € par mois"],["Taux de marge sur coût variable (MCV)","67 %"]]),"À la banque, avec M. Delmas"),
+Y(`Un prévisionnel est un <b>récit chiffré</b> : on écrit des <b>hypothèses</b>, puis on en déduit un compte de résultat. Trois façons de le construire : partir de l’<b>historique</b>, partir de l’<b>activité</b> (volume × prix), ou partir de l’<b>objectif</b> (combien dois-je vendre pour gagner ce que je veux). Les trois ensemble donnent une fourchette.`),
+N("Version <b>historique</b> : CA HT de juillet = juillet de l’an dernier + 3 % (en €) ?",67980,"€","66 000 × 1,03","66 000 × 1,03 = 67 980 €.",0.002,"Simple, mais elle suppose que l’été se reproduit à l’identique. Regardons un autre angle."),
+I(`<b>Version activité.</b> Léa : « En juillet, avec la terrasse, je compte <b>150 commandes par jour</b> contre 122 en mai. » Même rythme d’ouverture qu’en mai : <b>26 jours</b>. Ticket moyen HT : 16,40 €.`,"En cuisine, avec Léa"),
+N("Version <b>activité</b> : CA HT = commandes par jour × jours d’ouverture × ticket HT (en €) ?",63960,"€","150 × 26 = 3 900 commandes, puis × 16,40","3 900 × 16,40 = 63 960 €.",0.002,"On part du terrain (volume × prix) : c’est la version la plus facile à défendre devant un banquier."),
+Y(`<b>Version objectif</b> (rétro-ingénierie) : Tonio veut un <b>EBE de 10 000 €</b> en juillet. On retrouve la logique du seuil de rentabilité : CA nécessaire = (charges fixes + EBE visé) ÷ taux de MCV.`),
+N("CA HT à réaliser pour atteindre 10 000 € d’EBE (en €, arrondi à l’euro) ?",58209,"€","(29 000 + 10 000) ÷ 0,67","39 000 ÷ 0,67 = 58 209 €.",0.003,"C’est le <b>minimum à atteindre</b>. La version activité (63 960 €) le dépasse d’environ 10 % : l’objectif est atteignable sans miracle."),
+C("Quelle version présentez-vous au banquier comme version <b>centrale</b> ?",["L’historique (67 980 €) : le chiffre le plus élevé fait bonne impression","L’objectif (58 209 €) : c’est ce que je veux gagner","L’activité (63 960 €), avec l’objectif comme plancher et l’historique comme version optimiste"],2,"Un prévisionnel crédible repose sur des <b>hypothèses de terrain</b> et présente une fourchette. Une seule version, surtout optimiste, fait perdre la confiance du banquier."),
+I(`<b>Les charges de juillet.</b> Effectif constant : salaires 18 000 €, charges externes 11 000 €. Matières : <b>5,50 € par commande</b> (33,5 % du ticket HT, le niveau réel de mai), dont <b>2,00 € de mozzarella</b>. Mais le fournisseur annonce <b>+ 15 % sur la mozzarella</b> : la menace du SWOT se réalise.`,"Au bureau, avec Tonio"),
+N("Surcoût de la mozzarella par commande (en €, 2 décimales) ?",0.3,"€","15 % de 2,00 €","2,00 × 0,15 = 0,30 € : le coût matières passe à 5,80 € par commande.",0.01),
+N("Achats de matières prévus en juillet, version centrale (en €) ?",22620,"€","3 900 commandes × 5,80 €","3 900 × 5,80 = 22 620 €.",0.002),
+N("EBE prévisionnel de juillet, version centrale (en €) ?",12340,"€","CA − achats − charges externes − salaires","63 960 − 22 620 − 11 000 − 18 000 = 12 340 €.",0.003,"Soit 19,3 % du CA. Mais regardez le food cost…"),
+N("Food cost prévu (en %, 1 décimale) ?",35.4,"%","Achats ÷ CA HT","22 620 ÷ 63 960 = 35,4 %.",0.005,"Avant même d’ouvrir, le voyant est rouge (cible 30 %). Ce n’est pas un échec : c’est exactement à cela que sert un prévisionnel."),
+SO("À quelle question répond chaque tableau du prévisionnel ?",["CR prévisionnel","Plan de financement","Budget de trésorerie"],[["Vais-je gagner de l’argent sur la période ?",0],["Quels investissements, financés comment (emprunt, apport, CAF) ?",1],["Aurai-je assez d’argent en banque en août ?",2],["Quel sera mon EBE de juillet ?",0],["Comment je finance le four à bois neuf ?",1],["Quand le loyer et les salaires sortent-ils par rapport aux encaissements ?",2]],"Trois tableaux, trois questions : le CR dit si l’activité est rentable, le plan de financement dit comment on finance les projets, le budget de trésorerie dit si la banque tiendra mois après mois. Le bilan prévisionnel complète l’ensemble : on le cite, on ne le construit pas aujourd’hui."),
+F("Prévisionnel","Où vais-je, et sur quelles hypothèses ?","Hypothèses (volume × prix, charges) → CR prévisionnel · trois versions : historique, activité, objectif","Juillet : 58 209 € (objectif) · 63 960 € (activité) · 67 980 € (historique) ; EBE central 12 340 €","🟢 trois versions chiffrées, hypothèses écrites · 🟠 une seule version · 🔴 des chiffres sans hypothèses","Tester l’hypothèse la plus fragile (volume, prix d’achat) et refaire une version prudente.")]},
+
+{t:"Pourquoi je m’écarte du cap ?",e:"🔎",a:[
+I(`<b>1er août.</b> Mme Roux compare le prévu et le réalisé de juillet.`+tbl(["Juillet","Prévu","Réel"],[["Commandes","3 900","3 700"],["Ticket moyen HT","16,40 €","16,40 €"],["CA HT","63 960 €","60 680 €"],["Matières par commande","5,80 €","6,00 €"],["Achats de matières","22 620 €","22 200 €"],["Marge brute (CA − achats)","41 340 €","38 480 €"]])+`Tonio : « C’est la faute de la mozzarella, j’en étais sûr ! »`,"À la comptabilité, avec Mme Roux"),
+N("Écart sur la marge brute : réel − prévu (en €, négatif si défavorable) ?",-2860,"€","38 480 − 41 340","38 480 − 41 340 = −2 860 €.",0.005,"Écart = <b>réel − prévu</b>. Rapporté au prévu : −6,9 %, au-delà du seuil de 5 % : il faut comprendre."),
+SO("Favorable ou défavorable ? Classez chaque écart.",["Favorable","Défavorable"],[["CA réel supérieur au CA prévu",0],["Achats réels supérieurs aux achats prévus",1],["Salaires réels inférieurs aux salaires prévus",0],["Marge réelle inférieure à la marge prévue",1],["Charges externes supérieures au prévu",1],["EBE réel supérieur à l’EBE prévu",0]],"Attention au sens : pour un produit (CA, marge, EBE) un écart positif est favorable ; pour une charge, c’est l’inverse."),
+Y(`Quand la marge baisse, deux causes possibles. <b>Effet volume</b> : j’ai vendu moins (ou plus) de commandes que prévu, valorisées à la marge prévue. <b>Effet prix / coût</b> : chaque commande m’a rapporté moins (ou plus) que prévu. Marge unitaire prévue : 41 340 ÷ 3 900 = <b>10,60 €</b>. Réelle : 38 480 ÷ 3 700 = <b>10,40 €</b>.`),
+N("Effet <b>volume</b> = (commandes réelles − prévues) × marge unitaire <b>prévue</b> (en €) ?",-2120,"€","(3 700 − 3 900) × 10,60","−200 × 10,60 = −2 120 €.",0.005),
+N("Effet <b>prix / coût</b> = (marge unitaire réelle − prévue) × commandes <b>réelles</b> (en €) ?",-740,"€","(10,40 − 10,60) × 3 700","−0,20 × 3 700 = −740 €.",0.005,"Contrôle : −2 120 + (−740) = −2 860 €. Les deux effets expliquent tout l’écart."),
+C("Quelle est la <b>principale</b> cause de la baisse de marge ?",["La mozzarella (effet coût) : Tonio avait raison","Le nombre de commandes (effet volume) : près des trois quarts de l’écart","Les deux à parts égales"],1,"L’effet volume pèse 2 120 € sur 2 860 €, soit 74 %. La mozzarella coûte, mais elle n’est pas la cause principale : sans analyse, on aurait traité le mauvais problème."),
+W("Pourquoi 200 commandes de moins ? Découvrez les indices.",["Juillet a été ensoleillé : la terrasse était pleine tous les soirs.","Sur place et à emporter : 3 350 commandes prévues, 3 350 réalisées. Aucun écart.","Livraison : 550 commandes prévues, 350 réalisées. Pendant une semaine, personne pour livrer (Marc en congés, pas de remplaçant)."],[["☔ La météo","Les clients sont restés chez eux"],["🏪 Le concurrent en franchise","Il a pris des clients au quartier"],["🛵 La livraison sans livreur","Un trou dans le planning"],["🔥 Le four en panne","La production a été limitée"]],2,"Ce n’est pas un problème de demande mais d’organisation : un trou de planning sur la livraison (une opportunité du SWOT !). Solution : un remplaçant identifié ou un livreur indépendant en renfort."),
+Y(`Tous les écarts ne se traitent pas. Dans le tableau de bord Excel, un écart de <b>moins de 5 %</b> du prévu est jugé normal : on regarde, on ne s’agite pas. Au-delà, on cherche la cause, puis on décide.`),
+C("Votre décision de gérant ?",["Je renégocie la mozzarella en urgence : c’est le seul coupable","J’organise un remplaçant pour la livraison et je suis le prix de la mozzarella en parallèle","Je ne fais rien : un écart de 6,9 % ne vaut pas qu’on s’y attarde"],1,"On traite la cause principale (le volume : le trou de planning) et on surveille la cause secondaire (le coût). L’écart de 6,9 % dépasse le seuil de 5 % : l’ignorer serait une erreur."),
+F("Écart","De combien, et pourquoi, je m’éloigne de mon prévisionnel ?","Écart = réel − prévu · effet volume = (Q réelle − Q prévue) × marge unitaire prévue · effet prix/coût = (marge unitaire réelle − prévue) × Q réelle","−2 860 € = −2 120 € (volume) − 740 € (coût)","🟢 écart sous 5 % ou expliqué · 🟠 de 5 à 10 % · 🔴 plus de 10 % ou inexpliqué","Chercher la cause principale (volume ou coût), corriger la procédure ou revoir le prévisionnel.")]},
+
+{t:"Pourquoi mon compte est tendu alors que je gagne ?",e:"💧",a:[
+I(`<b>Mercredi.</b> Mme Roux : « Le résultat de juillet est bon. » Pourtant, le solde en banque vous inquiète.`+tbl(["Juillet (réel)","€"],[["EBE (60 680 − 22 200 − 11 000 − 18 000)","9 480"],["Dotations aux amortissements","− 1 500"],["Impôt sur les sociétés (25 %)","− 1 995"],["Résultat net","5 985"]]),"À la comptabilité, avec Mme Roux"),
+Y(`Le résultat net est un calcul comptable, pas un solde bancaire. Certaines charges <b>réduisent le résultat sans faire sortir d’argent</b> (les amortissements). Certaines sorties d’argent <b>n’apparaissent pas dans le résultat</b> (capital d’emprunt, investissements).`),
+SO("Cela sort-il vraiment de la banque ?",["Sort de la banque","Ne sort pas de la banque"],[["Les amortissements du four (1 500 €)",1],["Le remboursement du capital de l’emprunt",0],["L’achat d’un four neuf de 6 500 €",0],["Le reversement de la TVA à l’État",0],["Les salaires de l’équipe",0]],"L’amortissement est une charge comptable : il réduit le résultat mais pas le cash. Le capital remboursé et l’investissement sont des sorties de cash qui ne sont pas des charges."),
+Y(`La <b>CAF</b> (capacité d’autofinancement) répond à : « combien d’argent mon activité génère-t-elle réellement ? ». On part du résultat net et on <b>rajoute les charges non décaissées</b> (les dotations aux amortissements).`),
+N("CAF de juillet (en €) ?",7485,"€","Résultat net + dotations aux amortissements","5 985 + 1 500 = 7 485 €.",0.003,"La CAF est supérieure au résultat net : l’amortissement a réduit le bénéfice sans faire sortir un euro."),
+N("Ce mois-ci, vous remboursez 2 500 € de capital d’emprunt. Que reste-t-il de la CAF (en €) ?",4985,"€","CAF − capital remboursé","7 485 − 2 500 = 4 985 €.",0.003,"Si la CAF ne couvrait pas le capital à rembourser, il faudrait emprunter pour rembourser : c’est le premier signal d’alerte pour un banquier."),
+F("CAF","Mon activité génère-t-elle assez d’argent pour rembourser mes dettes et investir ?","CAF = résultat net + dotations aux amortissements","5 985 + 1 500 = 7 485 € ; après capital (2 500 €) : 4 985 €","🟢 CAF qui couvre largement le capital remboursé · 🟠 elle le couvre juste · 🔴 elle ne le couvre pas","Augmenter l’EBE (prix, food cost, ventes), alléger les charges ou rééchelonner la dette."),
+I(`<b>Fin juillet.</b> Mme Roux sort trois chiffres. <b>Stocks</b> : 3 000 € (mozzarella, farine, boissons). <b>Créances</b> : 6 000 € (la plateforme de livraison et les titres-restaurant ne vous ont pas encore payé). <b>Dettes fournisseurs</b> : 22 000 € (payables à 30 jours).`,"À la comptabilité"),
+Y(`Le <b>BFR</b> (besoin en fonds de roulement) mesure le décalage entre ce que vous avez avancé et ce que vous avez encaissé : <b>stocks + créances − dettes fournisseurs</b>. Positif : vous avancez de l’argent. Négatif : ce sont vos fournisseurs qui financent votre cycle.`),
+N("BFR de fin juillet (en €, valeur négative : tapez −) ?",-13000,"€","3 000 + 6 000 − 22 000","3 000 + 6 000 − 22 000 = −13 000 €.",0.003,"Un BFR négatif est une <b>ressource</b> de 13 000 € : le client paie sa pizza tout de suite, vous payez la mozzarella 30 jours plus tard."),
+C("Le fournisseur impose de payer à 15 jours au lieu de 30 (dettes fournisseurs : 11 000 €). Que devient le BFR ?",["Il passe à −2 000 € : la ressource fond de 11 000 €","Il ne change pas : c’est le fournisseur qui décide","Il passe à −24 000 € : on paie plus vite, donc on est plus riche"],0,"3 000 + 6 000 − 11 000 = −2 000 €. Un BFR négatif est une ressource <b>fragile</b> : elle dépend du crédit que vos fournisseurs vous accordent."),
+F("BFR","Combien d’argent mon cycle d’exploitation immobilise-t-il, ou libère-t-il ?","BFR = stocks + créances clients − dettes fournisseurs","3 000 + 6 000 − 22 000 = −13 000 € (une ressource)","🟢 négatif ou stable · 🟠 en hausse, mais couvert par la trésorerie · 🔴 en hausse alors que la trésorerie baisse","Encaisser plus vite (plateforme, titres-restaurant), négocier les délais fournisseurs, réduire les stocks."),
+I(`<b>La synthèse.</b> BFR fin juin : −10 000 € ; fin juillet : −13 000 €. Il a <b>baissé de 3 000 €</b> : une ressource en plus. Ce mois-ci, Tonio a aussi payé le <b>four neuf, 6 500 € comptant</b>, et vous avez remboursé 2 500 € de capital.`),
+Y(`<b>Trésorerie ≈ CAF − variation du BFR − capital d’emprunt − investissements.</b> Si le BFR baisse (il devient plus négatif), il libère de l’argent : on <b>ajoute</b>. S’il augmente, il en consomme : on retranche.`),
+N("Variation de la trésorerie de juillet (en €) ?",1485,"€","7 485 − (−3 000) − 2 500 − 6 500","7 485 + 3 000 − 2 500 − 6 500 = 1 485 €.",0.01,"Le résultat net est de 5 985 €, mais la trésorerie ne progresse que de 1 485 € : le résultat n’est pas la trésorerie."),
+F("Trésorerie","Combien ai-je vraiment en banque, et pour combien de temps ?","Variation de trésorerie ≈ CAF − variation du BFR − capital d’emprunt − investissements","7 485 + 3 000 − 2 500 − 6 500 = +1 485 € en juillet","🟢 plus d’un mois de charges fixes en banque (29 000 €) · 🟠 entre 2 semaines et 1 mois · 🔴 moins de 2 semaines","Revoir les décaissements (investissements, remboursements), le BFR (délais) et la CAF (EBE)."),
+{k:"m",lieu:"Au bureau, avec Tonio et M. Delmas",
+brief:`<p><b>Mission : sécuriser la trésorerie de l’année.</b> Vous partez de <b>15 k€</b> en banque. Votre EBE annuel est de 51,3 k€, votre CAF de <b>41,5 k€</b> et vous devez rembourser <b>30 k€</b> de capital : la trésorerie de fin d’année serait de <b>26,5 k€</b>.</p><p>Objectifs : une <b>CAF d’au moins 45 k€</b> <b>et</b> une <b>trésorerie d’au moins 30 k€</b> en fin d’année. Six décisions : chacune peut améliorer un indicateur et dégrader un autre.</p>`,
+s0:{ebe:51.3,am:18,int:2,rb:30,inv:0,bfr:0,emp:0,tr0:15},g:[45,30],
+rows:[["ebe","EBE","activité avant amortissements et financement"],["rn","Résultat net","après amortissements, intérêts et impôt (25 %)"],["caf","CAF","résultat net + amortissements"],["bfr","Variation du BFR","+ : besoin en plus · − : ressource en plus",1],["rb","Capital d’emprunt remboursé","sortie de cash hors résultat",1],["tr","Trésorerie de fin d’année","15 k€ + CAF − variation du BFR − capital − investissements + emprunts"]],
+sc:[
+{t:"Le four",q:"Le four à bois est ancien et gourmand. Un four économe coûte <b>18 k€</b> (amorti sur 6 ans, soit 3 k€ par an) et fait économiser <b>2 k€</b> d’énergie par an.",o:[
+{t:"💶 Le payer comptant",fx:{inv:18,am:3,ebe:2},m:"Moins d’énergie : l’EBE augmente de 2 k€.",w:"⚠ La dotation aux amortissements (3 k€) réduit le résultat mais pas le cash. En revanche, les 18 k€ payés comptant sortent de la banque d’un coup : la trésorerie chute."},
+{t:"🏦 Le financer par un emprunt de 18 k€",fx:{inv:18,emp:18,am:3,ebe:2,int:.9,rb:3},m:"La trésorerie est préservée à l’achat.",w:"⚠ Mais l’emprunt coûte 0,9 k€ d’intérêts (résultat ↓) et 3 k€ de capital sont à rembourser dès cette année."},
+{t:"🙏 Garder l’ancien four",fx:{},m:"Aucun investissement, aucun risque.",w:"Mais aussi aucune amélioration : le four continue de consommer plus que de raison."}]},
+{t:"Le fournisseur",q:"Vos achats de matières atteignent environ <b>197 k€</b> par an, payés à 30 jours. Votre fournisseur de mozzarella vous fait deux propositions.",o:[
+{t:"💶 Payer comptant contre 3 % de remise",fx:{ebe:5.9,bfr:16.2},m:"La remise ajoute 5,9 k€ d’EBE chaque année.",w:"⚠ Mais vous perdez 30 jours de crédit fournisseur : le BFR augmente de 16,2 k€. L’EBE progresse… la trésorerie recule."},
+{t:"🤝 Négocier 45 jours de délai",fx:{bfr:-8,ebe:-1},m:"15 jours de crédit en plus : 8 k€ de trésorerie libérés.",w:"💡 Le fournisseur répercute 0,5 % sur ses prix (−1 k€ d’EBE) : le gain de trésorerie vaut largement ce coût."},
+{t:"😌 Ne rien changer",fx:{},m:"Rien ne bouge.",w:"Le statu quo est aussi une décision."}]},
+{t:"Les ventes",q:"Vous voulez vendre davantage. Deux pistes s’offrent à vous.",o:[
+{t:"🛵 Développer la livraison via la plateforme",fx:{ebe:9,bfr:3.4},m:"Nouveaux clients : +9 k€ d’EBE, après commission et personnel.",w:"⚠ La plateforme vous paie à J+38 : le BFR augmente de 3,4 k€ (créance). Plus de ventes ne veut pas dire plus d’argent tout de suite."},
+{t:"📱 Click & collect payé en ligne",fx:{ebe:5},m:"+5 k€ d’EBE, encaissés immédiatement.",w:"💡 Moins de volume, mais aucun décalage de paiement : pas d’impact sur le BFR."},
+{t:"😌 Garder l’activité actuelle",fx:{},m:"Rien ne bouge.",w:"Pas de risque, pas de gain."}]},
+{t:"Les stocks",q:"Votre fournisseur propose <b>−5 %</b> pour toute commande en gros (soit environ 3 semaines de stock).",o:[
+{t:"📦 Commander en gros",fx:{ebe:2.5,bfr:11},m:"Remise de 2,5 k€ sur l’année.",w:"⚠ Trois semaines de stock immobilisent 11 k€ : l’économie ne compense pas le cash bloqué (et les produits frais se perdent)."},
+{t:"🚚 Livraisons plus fréquentes (stock à 2 jours)",fx:{ebe:-.5,bfr:-1.1},m:"Un peu de cash libéré, un peu de frais de livraison.",w:"💡 L’effet est modeste, mais sans risque."},
+{t:"😌 Garder le rythme actuel",fx:{},m:"Rien ne bouge.",w:"Pas de risque, pas de gain."}]},
+{t:"L’emprunt",q:"M. Delmas vous propose une option sur votre emprunt de reprise (<b>30 k€</b> de capital à rembourser cette année).",o:[
+{t:"📆 Allonger la durée : 10 k€ de moins à rembourser cette année",fx:{rb:-10,int:1.5},m:"La trésorerie respire : 10 k€ de remboursement en moins.",w:"⚠ Mais la dette dure plus longtemps : 1,5 k€ d’intérêts en plus (résultat et CAF légèrement ↓)."},
+{t:"💪 Rembourser 20 k€ par anticipation",fx:{rb:20,int:-1},m:"Moins d’intérêts : +1 k€.",w:"⚠ Mais vous videz la banque : 20 k€ de cash en moins. Rembourser vite est une décision de trésorerie, pas seulement de rentabilité."},
+{t:"😌 Ne rien changer",fx:{},m:"Rien ne bouge.",w:"Le plan de remboursement est maintenu."}]},
+{t:"La rentabilité",q:"Dernier levier : l’EBE, source de votre CAF.",o:[
+{t:"⚖️ Corriger la démarque (balance au poste fromage, fiches techniques)",fx:{ebe:9},m:"Vous récupérez la moitié des 18,7 k€ de démarque annuelle.",w:"💡 +9 k€ d’EBE, sans client en plus et sans impact sur le BFR : le levier le plus efficace pour la CAF."},
+{t:"💰 Augmenter les prix de 3 %",fx:{ebe:5},m:"Environ +18 k€ de CA, mais quelques clients partent.",w:"⚠ Effet net : +5 k€ d’EBE, avec un risque sur la fréquentation."},
+{t:"😌 Ne rien changer",fx:{},m:"Rien ne bouge.",w:"Pas de risque, pas de gain."}]}
+]}
+]}];
+
+/* ===== mission (simulateur) ===== */
+const MS={};
+const mCalc=s=>{const rx=s.ebe-s.am-s.int,is=Math.max(0,rx*.25),rn=rx-is,caf=rn+s.am;return{ebe:s.ebe,rn,caf,bfr:s.bfr,rb:s.rb,tr:s.tr0+caf-s.bfr-s.rb-s.inv+s.emp}};
+const kf=n=>(Math.round(n*10)/10).toLocaleString("fr-FR").replace("-","−")+" k€";
+const good=(d,r)=>(d>0)!==!!r[3];
+function mDash(j){const m=MS[j],x=ax(j),a=mCalc(m.s),b=mCalc(x.s0);let h="<table>";
+ x.rows.forEach(r=>{const d=a[r[0]]-b[r[0]],t=Math.abs(d)<.05?"":`<span class="${good(d,r)?"up":"dn"}" style="font-size:12px;font-weight:bold;margin-left:4px">${d>0?"▲ +":"▼ "}${kf(d)}</span>`;
+  h+=`<tr><td>${r[1]}<br><small>${r[2]}</small></td><td style="text-align:right;white-space:nowrap"><b>${kf(a[r[0]])}</b>${t}</td></tr>`});
+ document.getElementById("md"+j).innerHTML=h+"</table>"}
+function mst(j){const x=ax(j);MS[j]={s:Object.assign({},x.s0),i:0};mDash(j);
+ document.getElementById("mz"+j).innerHTML=`<div class="lieu">📍 ${x.lieu}</div>${x.brief}<button onclick="mScene(${j})">C’est parti 🚀</button>`}
+function mScene(j){const m=MS[j],x=ax(j),sc=x.sc[m.i];
+ let h=`<div class="lieu">Décision ${m.i+1}/${x.sc.length} · ${sc.t}</div><div style="background:#eee;border-radius:6px;height:6px;margin:6px 0"><div style="width:${m.i*100/x.sc.length}%;height:6px;background:var(--o);border-radius:6px"></div></div><div style="margin:8px 0"><b>${sc.q}</b></div>`;
+ sc.o.forEach((o,k)=>h+=`<button class="opt" onclick="mPick(${j},${k})">${o.t}</button>`);
+ document.getElementById("mz"+j).innerHTML=h}
+function mPick(j,k){const m=MS[j],x=ax(j),o=x.sc[m.i].o[k],b=mCalc(m.s);for(const q in o.fx)m.s[q]+=o.fx[q];const a=mCalc(m.s);mDash(j);
+ let c="";x.rows.forEach(r=>{const d=a[r[0]]-b[r[0]];if(Math.abs(d)>=.05)c+=`<span class="chip ${good(d,r)?"up":"dn"}">${r[1]} ${d>0?"+":"−"}${kf(Math.abs(d))}</span>`});
+ document.getElementById("mz"+j).innerHTML=`<div class="lieu">Répercussions</div><div style="margin:6px 0"><b>${o.t}</b></div><div class="msg g">✅ ${o.m}</div><div class="msg w">${o.w}</div><div class="chips">${c}</div><button onclick="mNext(${j})">Suite →</button>`}
+function mNext(j){const m=MS[j],x=ax(j);m.i++;m.i<x.sc.length?mScene(j):mEnd(j)}
+function mEnd(j){const m=MS[j],x=ax(j),a=mCalc(m.s),b=mCalc(x.s0),c=a.caf>=x.g[0],t=a.tr>=x.g[1];
+ const ti=c&&t?"🏆 Directeur financier":c?"⚠️ Autofinancement solide, trésorerie sous tension":t?"💧 Trésorerie correcte, mais l’activité n’autofinance pas assez":"😬 À retravailler";
+ let n="";if(a.caf>b.caf&&a.tr<b.tr)n="<li>Votre CAF a progressé mais votre <b>trésorerie a baissé</b> : la CAF n’est pas la trésorerie. Le BFR, le capital remboursé et les investissements consomment du cash.</li>";
+ document.getElementById("mz"+j).innerHTML=`<div class="lieu">Bilan</div><div class="big" style="text-align:center">${ti}</div><p style="text-align:center">CAF : <b>${kf(b.caf)}</b> → <b>${kf(a.caf)}</b> (objectif ${x.g[0]} k€)<br>Trésorerie : <b>${kf(b.tr)}</b> → <b>${kf(a.tr)}</b> (objectif ${x.g[1]} k€)</p><div class="msg g"><b>Ce qu’il faut retenir</b><ul>${n}<li>La <b>CAF</b> mesure l’argent généré par l’activité ; la <b>trésorerie</b> dépend aussi du BFR, des remboursements et des investissements.</li><li>Un gain d’EBE obtenu en perdant du crédit fournisseur ou en gonflant les stocks peut <b>dégrader</b> la trésorerie.</li><li>Un BFR négatif est une ressource précieuse mais fragile : elle repose sur vos délais de paiement.</li><li>Le levier le plus sûr reste l’EBE lui-même (prix, démarque, food cost) : il améliore la CAF sans bloquer de cash.</li></ul></div><button onclick="mst(${j})">🔄 Rejouer et tester d’autres choix</button>`;
+ D[cur+"-"+j]=1;refresh();if(fini(cur))fin()}
+
+const MA={1:{n:"Manche J1 · Mesurer et comprendre la performance",d:DOSSIER,s:STEPS1},
+2:{n:"Manche J2 · Anticiper et piloter",d:DOSSIER2,s:STEPS2},
+3:{n:"Manche J3 · Diagnostiquer, décider, convaincre",w:"Diagnostic, plan d’actions, présentations : cette manche sera disponible pour la journée 3."}};
+
+/* ===== moteur ===== */
+const app=document.getElementById("app"),Q=new URLSearchParams(location.search),J=MA[+Q.get("j")]?+Q.get("j"):2,M=MA[J],STEPS=M.s;
+const open=Q.get("e")?Q.get("e").split(",").map(Number):OPEN[J];
+document.getElementById("sub").textContent=M.n;document.title="🍕 Pizzeria du Port – J"+J;
+let cur=0,D={};
+const AK="ncswlm",need=s=>STEPS[s].a.map((x,j)=>AK.includes(x.k)?s+"-"+j:null).filter(Boolean),fini=s=>need(s).every(k=>D[k]);
+function home(){cur=0;if(!STEPS){app.innerHTML=`<div class="card story"><h2 style="margin-top:0">🚧 ${M.n}</h2><p>${M.w}</p></div>`;return}
+ let h=M.d+`<h2>Mes étapes</h2>`;
+ for(let s=1;s<STEPS.length;s++){const o=open.includes(s),n=need(s).filter(k=>D[k]).length;
+  h+=`<div class="card row ${o?"":"lock"}"><div>${fini(s)?"✅":o?STEPS[s].e:"🔒"} <b>Étape ${s} · ${STEPS[s].t}</b><br><small>${n}/${need(s).length} activités</small></div>${o?`<button onclick="step(${s})">${n?"Continuer":"Jouer"}</button>`:""}</div>`}
+ h+=`<p style="text-align:center;color:#888;font-size:12px">Les chiffres sont fictifs. Rien n’est enregistré : à chaque journée, on repart de zéro.</p>`;app.innerHTML=h}
+function step(s){cur=s;let h=`<button class="s" onclick="home()">← Menu des étapes</button><h2>${STEPS[s].e} Étape ${s} · ${STEPS[s].t}</h2>`;
+ STEPS[s].a.forEach((x,j)=>{h+=act(x,j)});h+=`<div id="end"></div>`;app.innerHTML=h;STEPS[s].a.forEach((x,j)=>{if(x.k==="sl")upd(j);if(x.k==="m")mst(j)});refresh();if(fini(s))fin();scrollTo(0,0)}
+function refresh(){let acc=[];STEPS[cur].a.forEach((x,j)=>{if(AK.includes(x.k))acc.push(cur+"-"+j);
+ if(x.k==="f"){const z=document.getElementById("fc"+j),u=acc.every(k=>D[k]);acc=[];
+  z.innerHTML=u?`<div class="card id"><b>📇 Carte d’identité · ${x.t}</b><div>❓ <b>La question</b> : ${x.q}</div><div>🧮 <b>La formule</b> : ${x.f}</div><div>🍕 <b>Mon exemple</b> : ${x.ex}</div><div>🚦 <b>Le voyant</b> : ${x.v}</div><div style="border:0">🔧 <b>Si ça dérape</b> : ${x.s}</div></div>`:`<div class="card lock">🔒 Carte d’identité « ${x.t} » : terminez les activités ci-dessus pour la débloquer.</div>`}})}
+const btn=j=>`<button onclick="chk(${j})" id="b${j}">Vérifier</button><button class="s" onclick="hint(${j})">💡 Indice</button><button class="sol" onclick="sol(${j})">👁 Voir la solution</button>`;
+function act(x,j){const k=cur+"-"+j;
+ if(x.k==="i")return `<div class="card story">${x.l?`<div class="lieu">📍 ${x.l}</div>`:""}${x.h}</div>`;
+ if(x.k==="y")return `<div class="card why">💡 <b>Comprendre</b><br>${x.h}</div>`;
+ if(x.k==="f")return `<div id="fc${j}"></div>`;
+ if(x.k==="m")return `<div class="card" id="mm${j}"><div id="md${j}"></div><div id="mz${j}" style="margin-top:10px"></div></div>`;
+ let h=`<div class="card"><div>${x.q}</div><div style="margin-top:8px" id="z${j}">`;
+ if(x.k==="n")h+=`<input type="text" id="a${j}" inputmode="decimal" onkeydown="if(event.key==='Enter')chk(${j})"> ${x.u||""}<br><small style="color:#888">Valeur négative : tapez le signe −. Virgule ou point acceptés.</small><br>`;
+ if(x.k==="c")x.o.forEach((o,m)=>h+=`<button class="opt" id="o${j}_${m}" onclick="pick(${j},${m})">${o}</button>`);
+ if(x.k==="s")x.it.forEach((it,m)=>h+=`<div class="it" id="i${j}_${m}"><span>${it[0]}</span><span>${x.b.map((b,q)=>`<button id="t${j}_${m}_${q}" onclick="put(${j},${m},${q})">${b}</button>`).join("")}</span></div>`);
+ if(x.k==="w")h+=`<div id="cl${j}"></div><button class="s" onclick="clue(${j})">🔎 Découvrir un indice</button><br>`+x.su.map((s,m)=>`<button class="opt" id="o${j}_${m}" onclick="pick(${j},${m})"><b>${s[0]}</b> : ${s[1]}</button>`).join("");
+ if(x.k==="sl")h+=`<input type="range" id="r${j}" min="${x.min}" max="${x.max}" step="${x.st||1}" value="${x.val}" style="width:100%" oninput="upd(${j})"><div id="v${j}"></div>`;
+ return h+`</div>${btn(j)}<div class="fb" id="f${j}">${D[k]?"✔ Fait":""}</div></div>`}
+const ax=j=>STEPS[cur].a[j],sel={};
+function pick(j,m){sel[cur+"-"+j]=m;const x=ax(j);(x.o||x.su).forEach((_,q)=>document.getElementById(`o${j}_${q}`).classList.toggle("sel",q===m))}
+function put(j,m,q){const k=cur+"-"+j;sel[k]=sel[k]||{};sel[k][m]=q;ax(j).b.forEach((_,r)=>document.getElementById(`t${j}_${m}_${r}`).classList.toggle("sel",r===q));document.getElementById(`i${j}_${m}`).className="it"}
+function upd(j){const x=ax(j);document.getElementById("v"+j).innerHTML=x.f(+document.getElementById("r"+j).value)}
+const cl={};
+function clue(j){const x=ax(j),n=cl[cur+"-"+j]=(cl[cur+"-"+j]||0)+1;document.getElementById("cl"+j).innerHTML=x.cl.slice(0,n).map(c=>`<div class="card story" style="margin:6px 0">🔎 ${c}</div>`).join("")}
+function hint(j){const x=ax(j);document.getElementById("f"+j).innerHTML="💡 "+(x.k==="n"?x.h:x.k==="s"?"Demandez-vous : est-ce que cette ligne change si je vends plus (ou si l’argent arrive plus tard) ?":x.k==="w"?"Découvrez les trois indices avant de choisir.":x.k==="sl"?"Cherchez le moment où l’EBE passe du rouge au vert.":"Relisez l’énoncé et l’encadré « Comprendre » : la réponse est dans le raisonnement.")}
+function ok(j,msg){D[cur+"-"+j]=1;document.getElementById("f"+j).innerHTML=`<span class="ok">✔ Bravo !</span><br>${msg}`;document.getElementById("b"+j).disabled=true;refresh();if(fini(cur))fin()}
+function ko(j,m){document.getElementById("f"+j).innerHTML=`<span class="ko">✘ ${m||"Pas tout à fait : essayez encore, ou prenez un indice."}</span>`}
+const ex=x=>x.e+(x.m?`<br><b>→ Ce que ça veut dire :</b> ${x.m}`:"");
+function chk(j){const x=ax(j),s=sel[cur+"-"+j];
+ if(x.k==="n"){const v=num(document.getElementById("a"+j).value);if(isNaN(v))return ko(j,"Entrez un nombre.");
+  if(Math.abs(v-x.a)<=Math.max(Math.abs(x.a)*(x.t||0.01),0.011))ok(j,ex(x));else if(v*x.a<0&&Math.abs(Math.abs(v)-Math.abs(x.a))<=Math.abs(x.a)*(x.t||0.01)+0.011)ko(j,"Bon montant, mais pensez au signe − pour une valeur négative.");else ko(j)}
+ else if(x.k==="c"||x.k==="w"){if(s===undefined)return ko(j,"Choisissez une réponse.");s===x.a?ok(j,x.e):ko(j)}
+ else if(x.k==="s"){let bad=0;x.it.forEach((it,m)=>{const v=s&&s[m],e=document.getElementById(`i${j}_${m}`);if(v===undefined||v!==it[1]){bad++;e.className="it bad"}else e.className="it good"});bad?ko(j,bad+" élément(s) à revoir (en rouge)."):ok(j,x.e)}
+ else if(x.k==="sl"){const v=+document.getElementById("r"+j).value;v>=x.zone[0]&&v<=x.zone[1]?ok(j,x.e):ko(j,"Pas encore : regardez l’EBE affiché et cherchez la valeur demandée.")}}
+const num=s=>parseFloat(String(s).replace(/\s/g,"").replace(",",".").replace(/[−–]/g,"-").replace(/[^\d.\-]/g,""));
+function sol(j){const x=ax(j);let a;
+ if(x.k==="n")a=`<b>Réponse : ${x.a} ${x.u||""}</b><br>${ex(x)}`;
+ else if(x.k==="c")a=`<b>Réponse : ${x.o[x.a]}</b><br>${x.e}`;
+ else if(x.k==="w"){a=`<b>Réponse : ${x.su[x.a][0]}</b><br>${x.e}`;document.getElementById("cl"+j).innerHTML=x.cl.map(c=>`<div class="card story" style="margin:6px 0">🔎 ${c}</div>`).join("")}
+ else if(x.k==="s"){x.it.forEach((it,m)=>{put(j,m,it[1]);document.getElementById(`i${j}_${m}`).className="it good"});a=x.e}
+ else{document.getElementById("r"+j).value=Math.round((x.zone[0]+x.zone[1])/2);upd(j);a=x.e}
+ D[cur+"-"+j]=1;document.getElementById("f"+j).innerHTML="👁 "+a;refresh();if(fini(cur))fin()}
+function fin(){document.getElementById("end").innerHTML=`<div class="card story"><b>🎉 Étape terminée !</b><p><button onclick="home()">Retour au menu</button>${cur<STEPS.length-1&&open.includes(cur+1)?`<button class="s" onclick="step(${cur+1})">Étape suivante →</button>`:""}</p></div>`}
+home();
+</script>
+</body>
+</html>
